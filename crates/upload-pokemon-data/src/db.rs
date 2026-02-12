@@ -2,55 +2,98 @@ use ksuid::Ksuid;
 use sqlx::PgPool;
 use std::fmt;
 
+/// Represents a row in the pokemon table.
 #[derive(Debug)]
 pub struct PokemonTableRow {
+    /// The unique identifier for the Pokemon.
     pub id: PokemonId,
+    /// The name of the Pokemon.
     pub name: String,
+    /// The URL-friendly slug of the Pokemon's name.
     pub slug: String,
+    /// The Pokedex identifier.
     pub pokedex_id: i16,
     // abilities: Vec<String>,
     // typing: Vec<String>,
+    /// Hit Points.
     pub hp: i16,
+    /// Attack stat.
     pub attack: i16,
+    /// Defense stat.
     pub defense: i16,
+    /// Special Attack stat.
     pub special_attack: i16,
+    /// Special Defense stat.
     pub special_defense: i16,
+    /// Speed stat.
     pub speed: i16,
+    /// Height in decimetres.
     pub height: i16,
+    /// Weight in hectograms.
     pub weight: i16,
+    /// Generation number.
     pub generation: i16,
+    /// Female rate.
     pub female_rate: Option<f32>,
+    /// Is the Pokemon genderless?
     pub genderless: bool,
+    /// Is the Pokemon legendary or mythical?
     pub legendary_or_mythical: bool,
+    /// Is this the default form?
     pub is_default: bool,
+    /// Are forms switchable?
     pub forms_switchable: bool,
+    /// Base experience yield.
     pub base_experience: i16,
+    /// Capture rate.
     pub capture_rate: i16,
     // egg_groups: Vec<String>,
+    /// Base happiness.
     pub base_happiness: i16,
     // evolves_from: Option<String>,
+    /// Primary color.
     pub primary_color: String,
+    /// Number of Pokemon with this typing.
     pub number_pokemon_with_typing: f32,
+    /// Effectiveness of Normal attacks against this Pokemon.
     pub normal_attack_effectiveness: f32,
+    /// Effectiveness of Fire attacks against this Pokemon.
     pub fire_attack_effectiveness: f32,
+    /// Effectiveness of Water attacks against this Pokemon.
     pub water_attack_effectiveness: f32,
+    /// Effectiveness of Electric attacks against this Pokemon.
     pub electric_attack_effectiveness: f32,
+    /// Effectiveness of Grass attacks against this Pokemon.
     pub grass_attack_effectiveness: f32,
+    /// Effectiveness of Ice attacks against this Pokemon.
     pub ice_attack_effectiveness: f32,
+    /// Effectiveness of Fighting attacks against this Pokemon.
     pub fighting_attack_effectiveness: f32,
+    /// Effectiveness of Poison attacks against this Pokemon.
     pub poison_attack_effectiveness: f32,
+    /// Effectiveness of Ground attacks against this Pokemon.
     pub ground_attack_effectiveness: f32,
+    /// Effectiveness of Fly attacks against this Pokemon.
     pub fly_attack_effectiveness: f32,
+    /// Effectiveness of Psychic attacks against this Pokemon.
     pub psychic_attack_effectiveness: f32,
+    /// Effectiveness of Bug attacks against this Pokemon.
     pub bug_attack_effectiveness: f32,
+    /// Effectiveness of Rock attacks against this Pokemon.
     pub rock_attack_effectiveness: f32,
+    /// Effectiveness of Ghost attacks against this Pokemon.
     pub ghost_attack_effectiveness: f32,
+    /// Effectiveness of Dragon attacks against this Pokemon.
     pub dragon_attack_effectiveness: f32,
+    /// Effectiveness of Dark attacks against this Pokemon.
     pub dark_attack_effectiveness: f32,
+    /// Effectiveness of Steel attacks against this Pokemon.
     pub steel_attack_effectiveness: f32,
+    /// Effectiveness of Fairy attacks against this Pokemon.
     pub fairy_attack_effectiveness: f32,
 }
 
+/// A unique identifier for a Pokemon, wrapping a Ksuid.
 pub struct PokemonId(Ksuid);
 
 impl PokemonId {
@@ -59,6 +102,7 @@ impl PokemonId {
         PokemonId(Ksuid::generate())
     }
 
+    /// Converts the PokemonId into a byte vector.
     pub fn into_bytes(&self) -> Vec<u8> {
         self.0.to_base62().into_bytes()
     }
@@ -72,6 +116,16 @@ impl fmt::Debug for PokemonId {
     }
 }
 
+/// Inserts a Pokemon row into the database.
+///
+/// # Arguments
+///
+/// * `pool` - The database connection pool.
+/// * `PokemonTableRow` - The Pokemon data to insert.
+///
+/// # Returns
+///
+/// * `Result<sqlx::postgres::PgQueryResult, sqlx::Error>` - The result of the query execution.
 pub async fn insert_pokemon(
     pool: &PgPool,
     PokemonTableRow {
@@ -178,6 +232,13 @@ pub async fn insert_pokemon(
     .await
 }
 
+/// Inserts an ability for a Pokemon.
+///
+/// # Arguments
+///
+/// * `pool` - The database connection pool.
+/// * `pokemon_id` - The ID of the Pokemon.
+/// * `ability` - The name of the ability.
 pub async fn insert_abilities(
     pool: &PgPool,
     pokemon_id: &PokemonId,
@@ -196,6 +257,13 @@ pub async fn insert_abilities(
     .await
 }
 
+/// Inserts an egg group for a Pokemon.
+///
+/// # Arguments
+///
+/// * `pool` - The database connection pool.
+/// * `pokemon_id` - The ID of the Pokemon.
+/// * `egg_group` - The name of the egg group.
 pub async fn insert_egg_groups(
     pool: &PgPool,
     pokemon_id: &PokemonId,
@@ -214,6 +282,13 @@ pub async fn insert_egg_groups(
     .await
 }
 
+/// Inserts a typing for a Pokemon.
+///
+/// # Arguments
+///
+/// * `pool` - The database connection pool.
+/// * `pokemon_id` - The ID of the Pokemon.
+/// * `typing` - The typing string.
 pub async fn insert_typing(
     pool: &PgPool,
     pokemon_id: &PokemonId,
@@ -232,6 +307,13 @@ pub async fn insert_typing(
     .await
 }
 
+/// Inserts an evolution record for a Pokemon.
+///
+/// # Arguments
+///
+/// * `pool` - The database connection pool.
+/// * `pokemon_id` - The ID of the Pokemon that evolves.
+/// * `evolves_from` - The ID of the Pokemon it evolves from.
 pub async fn insert_evolutions(
     pool: &PgPool,
     pokemon_id: &PokemonId,

@@ -1,3 +1,9 @@
+//! A binary to upload Pokemon data from a CSV file to a PostgreSQL database.
+//!
+//! This program reads a CSV file named `pokemon.csv` located in `crates/upload-pokemon-data/`,
+//! processes each record, and inserts the Pokemon data, abilities, egg groups, and typing
+//! information into the database. It also resolves and inserts evolution relationships.
+
 mod db;
 mod pokemon_csv;
 use db::*;
@@ -6,6 +12,26 @@ use pokemon_csv::*;
 use sqlx::postgres::PgPoolOptions;
 use std::{collections::HashMap, env};
 
+/// The entry point of the application.
+///
+/// It performs the following steps:
+/// 1. Connects to the PostgreSQL database using the `DATABASE_URL` environment variable.
+/// 2. Reads the `pokemon.csv` file.
+/// 3. Deserializes the CSV records into `PokemonCsv` structs.
+/// 4. Iterates through the records to:
+///    - Convert `PokemonCsv` to `PokemonTableRow`.
+///    - Insert the Pokemon into the `pokemon` table.
+///    - Insert associated abilities, egg groups, and types.
+///    - Populate a map of Pokemon names to their IDs.
+/// 5. Iterates through the records again to handle evolutions:
+///    - Checks if a Pokemon evolves from another.
+///    - Retrieves IDs for both the evolving Pokemon and its predecessor.
+///    - Inserts the relationship into the `evolutions` table.
+///
+/// # Errors
+///
+/// Returns a `csv::Error` if there is an issue reading or parsing the CSV file.
+/// Panics if the `DATABASE_URL` is not set or if database connection fails.
 #[tokio::main]
 async fn main() -> Result<(), csv::Error> {
     let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
